@@ -1,0 +1,38 @@
+name: Avisar sobre atualização Android
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: fcm-release-${{ github.event.release.id }}
+  cancel-in-progress: false
+jobs:
+  avisar:
+    if: github.repository_id == '1467663735' && github.event.release.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Obter credencial temporária do Firebase
+        id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        with:
+          workload_identity_provider: ${{ vars.FCM_WIF_PROVIDER }}
+          service_account: ${{ vars.FCM_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.messaging
+          access_token_lifetime: 300s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Conferir o catálogo e os APKs antes de avisar
+        env:
+          RELEASE_ID: ${{ github.event.release.id }}
+          FIREBASE_PROJECT_ID: ${{ vars.NABBIT_FIREBASE_PROJECT_ID }}
+          FCM_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 .github/scripts/release_push.py --release-id "$RELEASE_ID" --send
