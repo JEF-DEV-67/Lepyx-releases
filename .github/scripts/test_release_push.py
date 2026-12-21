@@ -39,7 +39,8 @@ class Sender(unittest.TestCase):
             self.assertNotIn("notification", msg["android"])
             self.assertEqual("HIGH", msg["android"]["priority"])
             self.assertEqual("86400s", msg["android"]["ttl"])
-            self.assertEqual("com.nabbit.app", msg["android"]["restricted_package_name"])
+            self.assertEqual(msg["topic"], msg["android"]["collapseKey"])
+            self.assertEqual("com.nabbit.app", msg["android"]["restrictedPackageName"])
 
     def test_draft_stale_malformed_or_misclassified(self):
         for invalid in [{"draft": True}, {"prerelease": False}, {"name": " "}, {"body": ""}, {"body": None},

@@ -86,8 +86,8 @@ def prepare(release, catalog, latest, check=available, now=None):
     topic = f"nabbit_android_{channel}"
     # Sem o campo notification. O serviço Android decide localmente se o alerta é elegível.
     return {"message": {"topic": topic, "android": {
-        "priority": "HIGH", "ttl": "86400s", "collapse_key": topic,
-        "restricted_package_name": "com.nabbit.app",
+        "priority": "HIGH", "ttl": "86400s", "collapseKey": topic,
+        "restrictedPackageName": "com.nabbit.app",
     }, "data": {
         "type": "android-release-v1", "package": "com.nabbit.app", "channel": channel,
         "version": version, "versionCode": str(code), "publishedAt": str(stamp),
